@@ -1,0 +1,9 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./conf:/etc/nginx/conf.d
+      - ./tienda:/usr/share/nginx/tienda
+      - ./conciertos:/usr/share/nginx/conciertos
