@@ -1,0 +1,22 @@
+services:
+  tienda:
+    image: nginx:stable-alpine
+    volumes:
+      - ./conf/tienda:/etc/nginx/conf.d
+      - ./tienda:/usr/share/nginx/tienda
+
+  conciertos:
+    image: nginx:stable-alpine
+    volumes:
+      - ./conf/conciertos:/etc/nginx/conf.d
+      - ./conciertos:/usr/share/nginx/conciertos
+
+  proxy:
+    image: nginx:stable-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./proxy:/etc/nginx/conf.d
+    depends_on:
+      - tienda
+      - conciertos
