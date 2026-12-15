@@ -1,4 +1,9 @@
 services:
+  # ============================================================================
+  # REPLICAS DE LA TIENDA (Backend HTTP interno)
+  # ============================================================================
+  # No exponen puertos al exterior ("ports"): solo son accesibles desde la red
+  # interna de Docker Compose y hablan HTTP plano con el proxy.
   tienda1:
     image: nginx:stable-alpine
     hostname: tienda1
@@ -20,18 +25,32 @@ services:
       - ./conf/tienda:/etc/nginx/conf.d
       - ./tienda:/usr/share/nginx/tienda
 
+  # Segundo virtual host (conciertos.localhost)
   conciertos:
     image: nginx:stable-alpine
     volumes:
       - ./conf/conciertos:/etc/nginx/conf.d
       - ./conciertos:/usr/share/nginx/conciertos
 
+  # ============================================================================
+  # PROXY INVERSO + BALANCEADOR + TERMINACION SSL/TLS (Apartado 1.2)
+  # ============================================================================
   proxy:
     image: nginx:stable-alpine
+    # Formato "PUERTO_HOST:PUERTO_CONTENEDOR"
+    # 8080:80  -> Trafico HTTP inicial (redirige con 301 a HTTPS en el apartado 1.4)
+    # 8443:443 -> Trafico HTTPS cifrado (en un servidor real seria 443:443)
     ports:
       - "8080:80"
+      - "8443:443"
     volumes:
+      # Configuracion de Nginx (virtual hosts, upstream y reglas SSL)
       - ./proxy:/etc/nginx/conf.d
+      # Carpeta con proxy.crt y proxy.key montada en modo solo lectura (:ro)
+      # por seguridad para que el contenedor no pueda modificar ni borrar claves
+      - ./certs:/etc/nginx/certs:ro
+    # Arranca las replicas antes que el proxy para que Nginx pueda resolver
+    # sus nombres DNS al iniciarse
     depends_on:
       - tienda1
       - tienda2

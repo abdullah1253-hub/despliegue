@@ -1,9 +1,12 @@
 services:
   nginx:
     image: nginx:stable-alpine
+    # Mapea puerto 8080 del host al 80 del contenedor
     ports:
       - "8080:80"
     volumes:
+      # Sustituye la configuracion por defecto de nginx con nuestra carpeta conf/
       - ./conf:/etc/nginx/conf.d
+      # Monta los archivos estaticos de ambas webs dentro del contenedor
       - ./tienda:/usr/share/nginx/tienda
       - ./conciertos:/usr/share/nginx/conciertos
